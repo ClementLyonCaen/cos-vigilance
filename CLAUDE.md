@@ -11,11 +11,11 @@ Cette app fait partie de CultOS (C.OS), l'environnement applicatif interne de Cu
 - Avant toute analyse ou affirmation sur l'état de l'app, regarder toutes les branches et les PR ouvertes (`git ls-remote --heads origin`, liste des PR), pas seulement `main`, et identifier quelle version tourne sur le site utilisé par Clément (production ou prévisualisation de PR). Ne jamais conclure à partir d'une seule branche.
 
 ## But de l'application
-Gérer l'**obligation de vigilance** de Cultplace envers ses fournisseurs : pour les fournisseurs concernés (seuil de 5 000 € HT, règle exacte à préciser dans le cahier des charges), demander et vérifier tous les 6 mois les documents obligatoires.
-Le besoin fonctionnel détaillé est dans [docs/cahier-des-charges.md](docs/cahier-des-charges.md) (_en cours de rédaction_).
+Gérer l'**obligation de vigilance** de Cultplace envers ses fournisseurs : pour les fournisseurs concernés (cumul des demandes Payme > 5 000 € TTC sur 12 mois glissants, tout le groupe, voir cahier des charges §5), demander, déposer et valider tous les 6 mois les documents obligatoires.
+Le besoin fonctionnel détaillé est dans [docs/cahier-des-charges.md](docs/cahier-des-charges.md) (_v1 en cours de validation_).
 
 ## Stack technique
-_À définir dans le cahier des charges et le plan de la V0._ Par défaut, celle du socle (`SOCLE.md` §3) : site statique sans compilation, connexion Microsoft 365 (MSAL), listes SharePoint via Microsoft Graph délégué, Azure Static Web Apps (plan gratuit), déploiement GitHub Actions.
+Web App (pas de PowerApp, décision D1). Par défaut, celle du socle (`SOCLE.md` §3) : site statique sans compilation, connexion Microsoft 365 (MSAL), listes SharePoint via Microsoft Graph délégué, Azure Static Web Apps (plan gratuit), déploiement GitHub Actions.
 - Fusion sur `main` → déploiement en production (URL : _à définir_).
 - Pull request vers `main` → site de prévisualisation (plan gratuit : 3 maximum ; les PR qui ne modifient que des `.md` ou `docs/` n'en créent pas).
 
