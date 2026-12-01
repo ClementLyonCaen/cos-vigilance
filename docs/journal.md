@@ -16,3 +16,4 @@ Une entrée par session, la plus récente en bas.
 - 2e série de réponses de Clément : période de vigilance, licence liée au prestataire principal de COS PROG, validités de la notice, valeurs de `TYPE_STRUCTURE`, colonnes de `REGLEMENTS DEMANDES`.
 - Correction d'une erreur de Claude : le §2 présentait comme un fait une déduction (« seuil calculé BU par BU »). Ajout de la règle 8 de CLAUDE.md (Hypothèse / Proposition / [Décidé]).
 - Règle « demande soumise à vigilance » validée ; conformité tournée vers l'avenir (date de démarrage proposée). Lecture de `prog-app-2027` : partenaire = `PROG_EVENEMENTS.FOURNISSEUR_ID`.
+- Validés : licence = partenaire de l'événement COS PROG, date de démarrage = mise en service. Questions restantes (§12) reportées ; prochaine étape : relecture de la PR puis plan de la V0.

@@ -56,7 +56,7 @@ Hors périmètre V1 : blocage d'une demande de règlement ou d'un paiement (envi
 
 Exemple : 6 000 € le 05/05/2025 puis rien → seule la demande du 05/05/2025 doit être couverte (pièces valides entre le 05/04 et le 05/06/2025) ; aucune relance en novembre.
 
-- **[Décidé]** Le but est de travailler sur l'avenir, pas de récupérer des attestations anciennes. **Proposition** : la conformité n'est exigée que pour les demandes déposées à partir d'une **date de démarrage** paramétrable (par défaut la mise en service de l'app). Les demandes antérieures comptent quand même dans le cumul 12 mois (pour savoir qui est déjà au-dessus du seuil au démarrage), mais n'ont pas à être couvertes.
+- **[Décidé]** Le but est de travailler sur l'avenir, pas de récupérer des attestations anciennes. **[Décidé]** La conformité n'est exigée que pour les demandes déposées à partir d'une **date de démarrage** paramétrable (par défaut la mise en service de l'app). Les demandes antérieures comptent quand même dans le cumul 12 mois (pour savoir qui est déjà au-dessus du seuil au démarrage), mais n'ont pas à être couvertes.
 - Seuil : **Proposition** « strictement plus de 5 000 € » (c'est ta formulation « plus de 5 000 € »).
 
 ### 5.2 Exemptions
@@ -78,7 +78,7 @@ Exemple : 6 000 € le 05/05/2025 puis rien → seule la demande du 05/05/2025 d
 
 - Le contrat signé n'est **pas** une pièce de vigilance **[Décidé]**.
 - **[Décidé]** Licence exigée pour un fournisseur choisi comme **prestataire principal** d'un événement dans l'app C.OS - PROG (par opposition aux autres fournisseurs : matériel son, sécurité…). Lien inter-apps à reporter dans `SOCLE.md`.
-- Lu dans le dépôt `prog-app-2027` (`main`, 01/12/2026, décision D15 de COS PROG) : le partenaire d'un événement est stocké dans la liste `PROG_EVENEMENTS`, colonnes `FOURNISSEUR_ID` (id de l'élément dans `FOURNISSEURS CULTPLACE`) et `PARTENAIRES` (nom) ; un seul partenaire par événement. Les prestataires des lignes de charges (son, sécu…) sont dans le bilan, à part. **Hypothèse** : « prestataire principal » = ce partenaire de l'événement. **Proposition** : licence exigée dès que le fournisseur est partenaire d'au moins un événement ; l'app lit `PROG_EVENEMENTS` par `FOURNISSEUR_ID` (les partenaires encore « à relier » sans id ne sont pas détectés).
+- Lu dans le dépôt `prog-app-2027` (`main`, 01/12/2026, décision D15 de COS PROG) : le partenaire d'un événement est stocké dans la liste `PROG_EVENEMENTS`, colonnes `FOURNISSEUR_ID` (id de l'élément dans `FOURNISSEURS CULTPLACE`) et `PARTENAIRES` (nom) ; un seul partenaire par événement. Les prestataires des lignes de charges (son, sécu…) sont dans le bilan, à part. **[Décidé]** « Prestataire principal » = ce partenaire de l'événement ; licence exigée dès que le fournisseur est partenaire d'au moins un événement ; l'app lit `PROG_EVENEMENTS` par `FOURNISSEUR_ID` (limite acceptée : les partenaires encore « à relier » sans id ne sont pas détectés ; COS PROG pourrait un jour interdire la saisie libre du partenaire).
 
 ### 6.1 Validité
 **[Décidé]** Renouvellement tous les 6 mois tant que le cumul 12 mois glissants dépasse le seuil. La validité court à partir de la **date du document** : une attestation datée du 12/02 vaut jusqu'au 12/08 ; on s'en inquiète à partir du 12/07 (1 mois avant).
@@ -147,11 +147,9 @@ Pas prioritaire **[Décidé]**, mais à prévoir à terme : tableau de bord (tau
 - Reprise de l'historique Excel : pas pour l'instant, éventuellement plus tard **[Décidé]**.
 
 ## 12. Questions ouvertes
-1. ❓ Date de démarrage (proposition §5.1).
-2. ❓ Confirmer que le prestataire principal = le partenaire de l'événement dans COS PROG (§6).
-3. ❓ Visibilité des fournisseurs pour un user (proposition §4).
-4. ❓ Contenu du mail de demande.
-5. ❓ Validation pièce par pièce ou dossier complet (proposition §7.3).
-6. ❓ Stockage des pièces : nouvelle bibliothèque dédiée ou dossiers existants.
-7. ❓ Nom de la colonne des users dans `FOURNISSEURS CULTPLACE`.
-8. ❓ Plus tard : niveau du blocage éventuel (demande Payme, validation tréso, paiement) ; fournisseurs étrangers.
+1. ❓ Visibilité des fournisseurs pour un user (proposition §4).
+2. ❓ Contenu du mail de demande.
+3. ❓ Validation pièce par pièce ou dossier complet (proposition §7.3).
+4. ❓ Stockage des pièces : nouvelle bibliothèque dédiée ou dossiers existants.
+5. ❓ Nom de la colonne des users dans `FOURNISSEURS CULTPLACE`.
+6. ❓ Plus tard : niveau du blocage éventuel (demande Payme, validation tréso, paiement) ; fournisseurs étrangers.

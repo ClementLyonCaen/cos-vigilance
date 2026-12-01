@@ -14,6 +14,7 @@ _Rien pour l'instant._
 - Tableau de bord de conformité et export Excel pour un contrôle.
 - Reprise de l'historique des suivis Excel et des pièces déjà reçues.
 - Fournisseurs étrangers.
+- Côté COS PROG : interdire la saisie libre du partenaire, pour que la licence soit toujours détectée.
 - Dépôt direct des pièces par le fournisseur (si utilisateurs externes un jour).
 
 ## Fait
