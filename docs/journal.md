@@ -15,3 +15,4 @@ Une entrée par session, la plus récente en bas.
 - **Prochaine étape** : Clément relit la PR et répond aux questions ouvertes du §12 du cahier des charges.
 - 2e série de réponses de Clément : période de vigilance, licence liée au prestataire principal de COS PROG, validités de la notice, valeurs de `TYPE_STRUCTURE`, colonnes de `REGLEMENTS DEMANDES`.
 - Correction d'une erreur de Claude : le §2 présentait comme un fait une déduction (« seuil calculé BU par BU »). Ajout de la règle 8 de CLAUDE.md (Hypothèse / Proposition / [Décidé]).
+- Règle « demande soumise à vigilance » validée ; conformité tournée vers l'avenir (date de démarrage proposée). Lecture de `prog-app-2027` : partenaire = `PROG_EVENEMENTS.FOURNISSEUR_ID`.

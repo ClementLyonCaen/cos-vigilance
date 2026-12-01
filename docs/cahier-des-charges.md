@@ -47,7 +47,7 @@ Hors périmètre V1 : blocage d'une demande de règlement ou d'un paiement (envi
 
 **[Décidé]** Mais on ne relance pas un fournisseur avec qui il n'y a plus de business. Exemple de Clément : une seule facture de 6 000 € le 05/05/2025, plus rien ensuite. On veut sa conformité au 05/05/2025 (à un mois près), mais on ne lui redemande pas de pièces le 05/11/2025.
 
-**Proposition de règle** qui concilie les deux :
+**[Décidé]** Règle validée par Clément le 01/12/2026 :
 1. Cumul glissant à une date J = somme des demandes (hors REFUSE / ANNULE) déposées entre J − 12 mois (exclu) et J (inclus).
 2. Une demande est **soumise à vigilance** si, en l'ajoutant, le cumul 12 mois du fournisseur dépasse 5 000 € (c'est le cas de la demande qui fait franchir le seuil et de toutes les suivantes tant qu'on reste au-dessus).
 3. Chaque demande soumise à vigilance doit être **couverte** : à sa date de dépôt (tolérance d'un mois, paramétrable), chaque pièce exigée doit être valide.
@@ -56,7 +56,7 @@ Hors périmètre V1 : blocage d'une demande de règlement ou d'un paiement (envi
 
 Exemple : 6 000 € le 05/05/2025 puis rien → seule la demande du 05/05/2025 doit être couverte (pièces valides entre le 05/04 et le 05/06/2025) ; aucune relance en novembre.
 
-- ❓ Jusqu'où remonte-t-on dans l'historique de Payme ? Avec cette règle, l'app pourrait afficher non conformes des fournisseurs pour des demandes de 2024 ou avant. Faut-il une date à partir de laquelle on exige la conformité (ex. demandes déposées depuis le 01/01/2026) ?
+- **[Décidé]** Le but est de travailler sur l'avenir, pas de récupérer des attestations anciennes. **Proposition** : la conformité n'est exigée que pour les demandes déposées à partir d'une **date de démarrage** paramétrable (par défaut la mise en service de l'app). Les demandes antérieures comptent quand même dans le cumul 12 mois (pour savoir qui est déjà au-dessus du seuil au démarrage), mais n'ont pas à être couvertes.
 - Seuil : **Proposition** « strictement plus de 5 000 € » (c'est ta formulation « plus de 5 000 € »).
 
 ### 5.2 Exemptions
@@ -77,7 +77,8 @@ Exemple : 6 000 € le 05/05/2025 puis rien → seule la demande du 05/05/2025 d
 | Licence d'entrepreneur de spectacles | **[Décidé]** exigée pour les organisateurs / la prog | idem | idem |
 
 - Le contrat signé n'est **pas** une pièce de vigilance **[Décidé]**.
-- **[Décidé]** Licence exigée pour un fournisseur choisi comme **prestataire principal** d'un événement dans l'app C.OS - PROG (par opposition aux autres fournisseurs : matériel son, sécurité…). Lien inter-apps à reporter dans `SOCLE.md` ; ❓ liste et colonne de COS PROG où se trouve le prestataire principal (à lire dans le dépôt `prog-app-2027`).
+- **[Décidé]** Licence exigée pour un fournisseur choisi comme **prestataire principal** d'un événement dans l'app C.OS - PROG (par opposition aux autres fournisseurs : matériel son, sécurité…). Lien inter-apps à reporter dans `SOCLE.md`.
+- Lu dans le dépôt `prog-app-2027` (`main`, 01/12/2026, décision D15 de COS PROG) : le partenaire d'un événement est stocké dans la liste `PROG_EVENEMENTS`, colonnes `FOURNISSEUR_ID` (id de l'élément dans `FOURNISSEURS CULTPLACE`) et `PARTENAIRES` (nom) ; un seul partenaire par événement. Les prestataires des lignes de charges (son, sécu…) sont dans le bilan, à part. **Hypothèse** : « prestataire principal » = ce partenaire de l'événement. **Proposition** : licence exigée dès que le fournisseur est partenaire d'au moins un événement ; l'app lit `PROG_EVENEMENTS` par `FOURNISSEUR_ID` (les partenaires encore « à relier » sans id ne sont pas détectés).
 
 ### 6.1 Validité
 **[Décidé]** Renouvellement tous les 6 mois tant que le cumul 12 mois glissants dépasse le seuil. La validité court à partir de la **date du document** : une attestation datée du 12/02 vaut jusqu'au 12/08 ; on s'en inquiète à partir du 12/07 (1 mois avant).
@@ -146,8 +147,8 @@ Pas prioritaire **[Décidé]**, mais à prévoir à terme : tableau de bord (tau
 - Reprise de l'historique Excel : pas pour l'instant, éventuellement plus tard **[Décidé]**.
 
 ## 12. Questions ouvertes
-1. ❓ Date à partir de laquelle on exige la conformité des demandes (historique Payme) ; validation de la règle « demande soumise à vigilance » (§5.1).
-2. ❓ Liste et colonne de COS PROG qui portent le prestataire principal.
+1. ❓ Date de démarrage (proposition §5.1).
+2. ❓ Confirmer que le prestataire principal = le partenaire de l'événement dans COS PROG (§6).
 3. ❓ Visibilité des fournisseurs pour un user (proposition §4).
 4. ❓ Contenu du mail de demande.
 5. ❓ Validation pièce par pièce ou dossier complet (proposition §7.3).
