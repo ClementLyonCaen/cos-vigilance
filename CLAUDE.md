@@ -30,6 +30,7 @@ _Vide pour l'instant (aucun code)._
 5. **Reprise des données** : à chaque évolution du format des données, prévoir la migration des données existantes. Ne jamais renommer ni supprimer une colonne de liste sans migration. Ne pas renommer les colonnes des listes partagées avec les PowerApps (ex. liste des fournisseurs).
 6. Langue : français (code commenté, documentation, échanges). Clément débute : expliquer les manipulations GitHub/Azure nécessaires.
 7. Les règles légales (seuil, documents, périodicité) sont des paramètres de gestion décrits par Clément, pas une validation juridique.
+8. **Ne jamais écrire comme un fait ce que Clément n'a pas dit.** Dans les documents, toute déduction (lecture d'un fichier, d'une liste, d'un usage constaté) est marquée « Hypothèse » et toute idée de Claude « Proposition ». Seul ce que Clément a dit est marqué « [Décidé] ». En cas de doute, poser la question.
 
 ## Documentation
 - [docs/cahier-des-charges.md](docs/cahier-des-charges.md) — besoin fonctionnel

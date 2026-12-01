@@ -13,3 +13,5 @@ Une entrée par session, la plus récente en bas.
 - 31 questions posées à Clément, réponses reçues le jour même.
 - Rédaction du cahier des charges v1 (règle du seuil, périodes de vigilance, rôles, pièces, circuit, statuts, données proposées, écrans) et des décisions D1 à D3.
 - **Prochaine étape** : Clément relit la PR et répond aux questions ouvertes du §12 du cahier des charges.
+- 2e série de réponses de Clément : période de vigilance, licence liée au prestataire principal de COS PROG, validités de la notice, valeurs de `TYPE_STRUCTURE`, colonnes de `REGLEMENTS DEMANDES`.
+- Correction d'une erreur de Claude : le §2 présentait comme un fait une déduction (« seuil calculé BU par BU »). Ajout de la règle 8 de CLAUDE.md (Hypothèse / Proposition / [Décidé]).

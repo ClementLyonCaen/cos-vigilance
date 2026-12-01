@@ -1,7 +1,7 @@
 # Cahier des charges — C.OS - VIGILANCE
 
 > **Statut : v1 en cours de validation (01/12/2026).** Phase de pré-projet : on définit le besoin, rien n'est construit.
-> Légende : **[Décidé]** = réponse de Clément du 01/12/2026 · **Proposition** = proposition de Claude, à valider · ❓ = question ouverte (liste au §12).
+> Légende : **[Décidé]** = dit par Clément (01/12/2026) · **Proposition** = proposition de Claude, à valider · **Hypothèse** = déduction de Claude non confirmée · ❓ = question ouverte (liste au §12). Tout ce qui n'a pas été dit par Clément porte l'une de ces mentions.
 > Les règles légales (seuil, pièces, périodicité) sont des paramètres de gestion fixés par Clément, pas une validation juridique.
 
 ## 1. Contexte
@@ -9,7 +9,7 @@
 - Organisation actuelle : suivis Excel tenus par BU (ex. Belvedere : `Obligation_Vigilance_Suivi_V2.xlsx`, onglets PROG-RETRO, PROG-Cession, RESTAURATION, AUTRES…) et pièces rangées dans des dossiers SharePoint par fournisseur (ex. `Belvedere/Administration/Documents/VIGILANCE/ATTESTATIONS/…`, `Cultplace/Compta_Documents/2 FOURNISSEURS/VIGILANCE CULTPLACE/…`). La notice envoyée aux fournisseurs est `NOTICE OBLIGATIONS DE VIGILANCE - BIEN PUBLIC.pdf` (MAJ 30/01/2026).
 
 ## 2. Problèmes à résoudre
-- Pas de vision groupe de qui est concerné : le seuil se calcule à la main, BU par BU.
+- Pas de vision consolidée par fournisseur : le cumul toutes BU confondues se fait à la main. **Hypothèse** (déduite des suivis Excel tenus par BU, à confirmer).
 - Suivi dispersé (plusieurs Excel, plusieurs arborescences), difficile à prouver a posteriori.
 - Pas de lien entre les pièces reçues et la liste `FOURNISSEURS CULTPLACE` utilisée par Payme.
 
@@ -42,16 +42,22 @@ Hors périmètre V1 : blocage d'une demande de règlement ou d'un paiement (envi
 - Un fournisseur est concerné **dès qu'il dépasse le seuil** (pas d'anticipation).
 - Identification du fournisseur : la colonne `FOURNISSEUR` de `REGLEMENTS DEMANDES` est un lookup vers la colonne `NOM` (unique) de `FOURNISSEURS CULTPLACE`. Le SIRET est aussi unique mais peut être absent (des fournisseurs n'ont pas de SIREN). **Proposition** : l'app relie les deux listes par l'identifiant de l'élément du lookup (plus robuste que le texte du nom).
 
-### 5.1 Période de vigilance
-**[Décidé]** On raisonne par périodes. Exemple : le cumul 12 mois glissants passe au-dessus de 5 000 € le 12/05 et redescend en dessous le 19/08 → une conformité est exigée **entre ces deux dates**, pas au-delà. Si rien n'a été reçu pour une période passée, la conformité reste exigée, **même a posteriori**.
+### 5.1 Période de vigilance et conformité exigée
+**[Décidé]** La période de vigilance est toute la durée pendant laquelle le cumul des demandes du fournisseur sur les 12 derniers mois dépasse 5 000 €. Une conformité est exigée sur cette période, même a posteriori si rien n'a été reçu.
 
-**Proposition de calcul** (pour chaque fournisseur) :
-1. Prendre ses demandes non refusées / non annulées, triées par date de dépôt.
-2. Le cumul glissant à une date J = somme des demandes déposées entre J − 12 mois (exclu) et J (inclus). Il ne change qu'à deux types de dates : le dépôt d'une demande (il monte) et l'anniversaire à 12 mois d'une demande (elle sort de la fenêtre, il baisse).
-3. Une **période de vigilance** commence à la date où le cumul devient > 5 000 € et se termine à la date où il repasse sous le seuil (ou est « en cours » s'il y est encore).
-4. Un fournisseur est **conforme** si, pour chaque pièce exigée, les périodes de validité des pièces validées couvrent toute la période de vigilance jusqu'à aujourd'hui.
-- ❓ Date de départ du calcul (historique pris en compte), ex. 01/01/2025 ?
-- ❓ Le seuil est-il « > 5 000 € » ou « ≥ 5 000 € » ?
+**[Décidé]** Mais on ne relance pas un fournisseur avec qui il n'y a plus de business. Exemple de Clément : une seule facture de 6 000 € le 05/05/2025, plus rien ensuite. On veut sa conformité au 05/05/2025 (à un mois près), mais on ne lui redemande pas de pièces le 05/11/2025.
+
+**Proposition de règle** qui concilie les deux :
+1. Cumul glissant à une date J = somme des demandes (hors REFUSE / ANNULE) déposées entre J − 12 mois (exclu) et J (inclus).
+2. Une demande est **soumise à vigilance** si, en l'ajoutant, le cumul 12 mois du fournisseur dépasse 5 000 € (c'est le cas de la demande qui fait franchir le seuil et de toutes les suivantes tant qu'on reste au-dessus).
+3. Chaque demande soumise à vigilance doit être **couverte** : à sa date de dépôt (tolérance d'un mois, paramétrable), chaque pièce exigée doit être valide.
+4. Le fournisseur est **conforme** si toutes ses demandes soumises à vigilance sont couvertes ; sinon il est **non conforme** et on sait exactement quelles dates il faut couvrir.
+5. Le renouvellement (« Expire bientôt », 1 mois avant la fin de validité) n'est signalé que si le fournisseur est encore **actif**. **Proposition** : actif = au moins une demande soumise à vigilance dans les 6 derniers mois (paramétrable). Si une nouvelle demande arrive plus tard alors que les pièces ont expiré, il redevient « À demander ».
+
+Exemple : 6 000 € le 05/05/2025 puis rien → seule la demande du 05/05/2025 doit être couverte (pièces valides entre le 05/04 et le 05/06/2025) ; aucune relance en novembre.
+
+- ❓ Jusqu'où remonte-t-on dans l'historique de Payme ? Avec cette règle, l'app pourrait afficher non conformes des fournisseurs pour des demandes de 2024 ou avant. Faut-il une date à partir de laquelle on exige la conformité (ex. demandes déposées depuis le 01/01/2026) ?
+- Seuil : **Proposition** « strictement plus de 5 000 € » (c'est ta formulation « plus de 5 000 € »).
 
 ### 5.2 Exemptions
 **[Décidé]** Sont exemptés : sociétés du groupe, institutions, organismes sociaux, impôts, bailleurs, banques, fournisseurs d'énergie ; liste à compléter au fil de l'eau. Une exemption est posée fournisseur par fournisseur par un super admin, motif optionnel.
@@ -59,6 +65,8 @@ Hors périmètre V1 : blocage d'une demande de règlement ou d'un paiement (envi
 
 ## 6. Pièces exigées
 **[Décidé]** La pièce dépend de la colonne `TYPE_STRUCTURE` de `FOURNISSEURS CULTPLACE`. Source : notice PDF et `Tableau recap DOCUMENTS Vigilance 220126.xlsx`.
+
+**[Décidé]** Valeurs de `TYPE_STRUCTURE` : ENTREPRISE (colonne « Société » ci-dessous), AUTO ENTREPRISE, ASSOCIATION, SALARIE.E (**exempté**), INSTITUTION (**exempté**). Champ vide ou NON RENSEIGNE : **pas d'exemption** par défaut ; **Proposition** : le fournisseur apparaît « Type à renseigner » et l'app demande de compléter le type avant de lister les pièces.
 
 | Pièce | Association | Société | Auto-entrepreneur |
 |---|---|---|---|
@@ -69,13 +77,13 @@ Hors périmètre V1 : blocage d'une demande de règlement ou d'un paiement (envi
 | Licence d'entrepreneur de spectacles | **[Décidé]** exigée pour les organisateurs / la prog | idem | idem |
 
 - Le contrat signé n'est **pas** une pièce de vigilance **[Décidé]**.
-- ❓ Comment repérer un fournisseur « orga / prog » pour exiger la licence (une valeur de colonne dans `FOURNISSEURS CULTPLACE`, la nature des demandes Payme, un choix manuel dans l'app) ?
-- ❓ Valeurs exactes de `TYPE_STRUCTURE` et ce qu'on fait quand elle est vide.
+- **[Décidé]** Licence exigée pour un fournisseur choisi comme **prestataire principal** d'un événement dans l'app C.OS - PROG (par opposition aux autres fournisseurs : matériel son, sécurité…). Lien inter-apps à reporter dans `SOCLE.md` ; ❓ liste et colonne de COS PROG où se trouve le prestataire principal (à lire dans le dépôt `prog-app-2027`).
 
 ### 6.1 Validité
 **[Décidé]** Renouvellement tous les 6 mois tant que le cumul 12 mois glissants dépasse le seuil. La validité court à partir de la **date du document** : une attestation datée du 12/02 vaut jusqu'au 12/08 ; on s'en inquiète à partir du 12/07 (1 mois avant).
-- ❓ Exceptions à confirmer. **Proposition** : URSSAF, fisc, attestations sur l'honneur = 6 mois ; Kbis = 3 mois (ce que dit la notice) ou 6 mois (règle générale) ; RC = jusqu'au 31/12 de l'année ou date de fin indiquée ; préfecture / INSEE = sans expiration (identité, une fois pour toutes) ; licence = date de fin de validité indiquée.
-- ❓ A posteriori : pour couvrir une période passée, accepte-t-on une pièce datée **après** cette période (ex. attestation URSSAF du 01/12 pour une période mai–août) ?
+- **[Décidé]** On suit la notice : Kbis = 3 mois ; attestation URSSAF, attestation sans personnel, attestation de régularité fiscale, attestations sur l'honneur = 6 mois ; RC = année en cours (jusqu'au 31/12).
+- **Hypothèse** (la notice ne donne pas de durée) : déclaration en préfecture et certificat INSEE sans expiration ; licence valable jusqu'à sa date de fin indiquée.
+- **[Décidé]** Une pièce couvre uniquement les dates de sa période de validité : une attestation du 31/12/2025 vaut jusqu'au 30/06/2026, elle couvre donc mai et juin 2026 mais pas juillet ni août.
 - Toutes les durées sont des paramètres modifiables par un super admin.
 
 ### 6.2 Contrôles à la validation
@@ -122,7 +130,7 @@ Pas prioritaire **[Décidé]**, mais à prévoir à terme : tableau de bord (tau
 
 **Points de vigilance techniques**
 - `REGLEMENTS DEMANDES` (≈ 10 000 lignes/an) dépasse le seuil de 5 000 éléments par vue : il faut des colonnes indexées (date de dépôt, statut, fournisseur) et des requêtes Graph filtrées (socle §3.3).
-- Écrire `VIGILANCE` (et `MAIL`) dans `FOURNISSEURS CULTPLACE` demande que l'utilisateur ait le droit d'y écrire ; sinon passer par un flow Power Automate. À vérifier.
+- **[Décidé]** Les users ont le droit « Collaboration » (contribute) sur `FOURNISSEURS CULTPLACE` : l'app peut y écrire `VIGILANCE` et `MAIL` directement avec le jeton de l'utilisateur.
 - Pièces à accès restreint mais déposées par les users : SharePoint ne sait pas facilement donner « écriture sans lecture ». Piste : dépôt via un flow Power Automate qui range le fichier dans la bibliothèque restreinte. À étudier.
 - Décisions transverses à reporter dans `SOCLE.md` après validation : colonnes `VIGILANCE_ROLE` / `VIGILANCE_ETB` de `USERS`, écriture de l'app dans `FOURNISSEURS CULTPLACE`.
 
@@ -133,19 +141,16 @@ Pas prioritaire **[Décidé]**, mais à prévoir à terme : tableau de bord (tau
 4. **Paramètres** (super admins) : exemptions, durées, seuil, rôles.
 
 ## 11. Données existantes
-- `REGLEMENTS DEMANDES` (Payme) : colonnes utiles `FOURNISSEUR` (lookup vers `NOM`), statut, montant TTC, date de dépôt. ❓ Noms internes exacts des colonnes.
-- `FOURNISSEURS CULTPLACE` : `NOM` (unique), `RAISON SOCIALE` (peut avoir des doublons), SIRET (unique, parfois vide), `TYPE_STRUCTURE`, `MAIL`, `VIGILANCE` (NON RECU, VALIDE, OBSOLETE, NON CONCERNE, ATTENTE VALIDATION), users ayant fait des demandes. ❓ Noms internes exacts.
+- `REGLEMENTS DEMANDES` (Payme) : `FOURNISSEUR` (lookup vers `NOM`), `STATUT`, `MONTANTTTC`, `Created` (date de dépôt) **[Décidé]**.
+- `FOURNISSEURS CULTPLACE` : `NOM` (unique), `RAISON SOCIALE` (peut avoir des doublons), SIRET (unique, parfois vide), `TYPE_STRUCTURE`, `MAIL`, `VIGILANCE` (NON RECU, VALIDE, OBSOLETE, NON CONCERNE, ATTENTE VALIDATION), users ayant fait des demandes. ❓ Nom de la colonne des users.
 - Reprise de l'historique Excel : pas pour l'instant, éventuellement plus tard **[Décidé]**.
 
 ## 12. Questions ouvertes
-1. ❓ Date de départ du calcul des périodes de vigilance (ex. 01/01/2025) ; seuil strict (> 5 000 €) ou non.
-2. ❓ Comment repérer un fournisseur orga / prog qui doit fournir la licence.
-3. ❓ Validité par pièce (Kbis 3 ou 6 mois, préfecture / INSEE sans expiration, RC à l'année, licence à sa date de fin).
-4. ❓ A posteriori : une pièce datée après la période peut-elle la couvrir ?
-5. ❓ Valeurs de `TYPE_STRUCTURE` et cas où elle est vide.
-6. ❓ Visibilité des fournisseurs pour un user (proposition §4).
-7. ❓ Contenu du mail de demande.
-8. ❓ Validation pièce par pièce ou dossier complet (proposition §7.3).
-9. ❓ Stockage des pièces : nouvelle bibliothèque dédiée ou dossiers existants.
-10. ❓ Noms internes des colonnes de `REGLEMENTS DEMANDES` et `FOURNISSEURS CULTPLACE`, et droits d'écriture des users sur `FOURNISSEURS CULTPLACE`.
-11. ❓ Plus tard : niveau du blocage éventuel (demande Payme, validation tréso, paiement) ; fournisseurs étrangers.
+1. ❓ Date à partir de laquelle on exige la conformité des demandes (historique Payme) ; validation de la règle « demande soumise à vigilance » (§5.1).
+2. ❓ Liste et colonne de COS PROG qui portent le prestataire principal.
+3. ❓ Visibilité des fournisseurs pour un user (proposition §4).
+4. ❓ Contenu du mail de demande.
+5. ❓ Validation pièce par pièce ou dossier complet (proposition §7.3).
+6. ❓ Stockage des pièces : nouvelle bibliothèque dédiée ou dossiers existants.
+7. ❓ Nom de la colonne des users dans `FOURNISSEURS CULTPLACE`.
+8. ❓ Plus tard : niveau du blocage éventuel (demande Payme, validation tréso, paiement) ; fournisseurs étrangers.

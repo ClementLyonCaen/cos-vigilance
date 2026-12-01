@@ -10,7 +10,7 @@ Chaque décision : date, décision, raison, conséquences. Numérotation propre 
 ## D2 — 01/12/2026 — Règle du seuil
 - Décision : fournisseur concerné quand la somme TTC de ses demandes `REGLEMENTS DEMANDES` (hors statuts REFUSE et ANNULE), datées par leur date de dépôt, dépasse 5 000 € sur 12 mois glissants, tous BU et sociétés confondus.
 - Raison : choix de Clément ; 5 000 € TTC est plus exigeant que l'obligation à 5 000 € HT, et le TTC est le montant disponible dans Payme.
-- Conséquences : calcul par périodes de vigilance (cahier des charges §5.1) ; conformité exigée sur chaque période, même a posteriori.
+- Conséquences : conformité exigée sur la période de vigilance, même a posteriori, mais pas de relance d'un fournisseur sans nouvelle activité (cahier des charges §5.1).
 
 ## D3 — 01/12/2026 — Statut écrit dans `FOURNISSEURS CULTPLACE`
 - Décision : l'app met à jour la colonne existante `VIGILANCE` (NON RECU, VALIDE, OBSOLETE, NON CONCERNE, ATTENTE VALIDATION) sans en changer les valeurs.
